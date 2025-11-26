@@ -1,4 +1,4 @@
-name:  devOps_FYP CI/CD to EC2
+name: devOps_FYP CI/CD to EC2
 
 on:
   push:
@@ -20,19 +20,22 @@ jobs:
 
     - name: Install dependencies
       run: npm install
+      working-directory: ./devops_project
 
     - name: Build project
       run: npm run build
+      working-directory: ./devops_project
 
     - name: Deploy to EC2
       uses: appleboy/ssh-action@v0.1.7
       with:
-        host: ${{ secrets.EC2_HOST }}        # tera EC2 IP (3.111.149.147)
+        host: ${{ secrets.EC2_HOST }}        # 3.111.149.147
         username: ${{ secrets.EC2_USER }}    # ubuntu
-        key: ${{ secrets.EC2_KEY }}          # tera private key
+        key: ${{ secrets.EC2_KEY }}          # private key
         port: 22
         script: |
           cd /home/ubuntu/Web_UI_for-DevOps_FYP/devops_project
           git pull
           npm install
           npm run build
+          sudo systemctl restart nginx
